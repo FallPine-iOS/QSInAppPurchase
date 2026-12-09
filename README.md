@@ -13,10 +13,31 @@ QSInAppPurchase 是一个基于 StoreKit 2 封装的会员应用内购买工具�
 
 ## 安装
 
+### 方式一：Swift Package Manager（推荐）
+
+1. 在 Xcode 中打开 `File` → `Add Package Dependencies...`
+2. 输入仓库地址：
+   ```text
+   https://github.com/fallpine/QSInAppPurchase.git
+   ```
+3. 选择版本规则（如 `Up to Next Major Version`，起始版本 `2.0.0`）并添加到目标 Target。
+
+或在 `Package.swift` 中添加依赖：
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/fallpine/QSInAppPurchase.git", from: "2.0.0")
+]
+```
+
+### 方式二：CocoaPods（Git 源引入）
+
+> 由于 CocoaPods 官方 Trunk 仓库已于 2026 年 12 月 2 日转为只读，`2.0.0` 及后续版本不再发布至 Trunk，CocoaPods 项目请直接通过 Git 地址与 Tag 引入。
+
 在 `Podfile` 中添加：
 
 ```ruby
-pod 'QSInAppPurchase', '~> 2.0'
+pod 'QSInAppPurchase', :git => 'https://github.com/fallpine/QSInAppPurchase.git', :tag => '2.0.0'
 ```
 
 然后执行：
