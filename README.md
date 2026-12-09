@@ -1,12 +1,12 @@
 # QSInAppPurchase
 
-QSInAppPurchase 是一个基于 StoreKit 2 封装的应用内购买工具，支持获取商品、发起购买、恢复购买、校验当前权益、监听会员状态变化，并提供常用的订阅价格展示字段。
+QSInAppPurchase 是一个基于 StoreKit 2 封装的会员应用内购买工具，支持自动续订、终身买断（非消耗品）和非自动续订商品，提供 Swift Concurrency 异步结果接口、只读三态 VIP 状态管理、多播观察与可靠续订变化事件上报，以及订阅价格展示扩展。
 
-当前版本：`1.2.9`
+当前版本：`2.0.0`
 
 ## 环境要求
 
-- iOS 15.0+
+- iOS 17.0+
 - watchOS 10.0+
 - Swift 5
 - StoreKit 2
@@ -16,7 +16,7 @@ QSInAppPurchase 是一个基于 StoreKit 2 封装的应用内购买工具，支�
 在 `Podfile` 中添加：
 
 ```ruby
-pod 'QSInAppPurchase'
+pod 'QSInAppPurchase', '~> 2.0'
 ```
 
 然后执行：
@@ -27,172 +27,213 @@ pod install
 
 ## 快速开始
 
-引入模块后，使用 `QSPurchase.shared` 单例：
+### 1. 配置并启动
+
+2.0 要求显式配置 `vipProductIDs` 后再启动监听与首次权益扫描。若服务端后续动态下发新会员 SKU，可随时调用 `updateConfiguration(_:)`：
 
 ```swift
 import StoreKit
 import QSInAppPurchase
 
-let purchase = QSPurchase.shared
+let config = QSPurchaseConfiguration(
+    vipProductIDs: [
+        "com.example.vip.monthly",
+        "com.example.vip.yearly",
+        "com.example.vip.lifetime",
+        "com.example.vip.30days"
+    ],
+    nonRenewableDurations: [
+        "com.example.vip.30days": 30 * 24 * 3600
+    ],
+    nonRenewableExpirationPolicy: .stackDurations // 默认累加；可切换 .fromLatestPurchase
+)
+
+QSPurchase.shared.start(configuration: config)
 ```
 
-`QSPurchase` 初始化后会自动监听 StoreKit 交易更新。可以通过 `vipAction` 监听会员状态变化：
+> 说明：2.0 暂不支持消耗品（`.consumable`）。调起支付前会自动拦截未启动、名单外、消耗品及未配置有效期的非自动续订商品；监听到非本库商品交易时不交付也不代为 `finish()`。
+
+### 2. 读取与监听会员状态
+
+`vipState` 为只读三态：`.unknown`（校验中）、`.active`（已确认有效）、`.inactive`（已确认无有效权益）。
 
 ```swift
-QSPurchase.shared.vipAction = { isVip in
-    print("VIP 状态：\(isVip)")
+let state = QSPurchase.shared.vipState
+let isVip = QSPurchase.shared.isVip
+let coldStartHint = QSPurchase.shared.cachedIsVipHint // 仅用于冷启动首帧展示占位
+let entitlements = QSPurchase.shared.activeVipEntitlements
+let hasHistory = QSPurchase.shared.hasHistoryTransactions
+```
+
+多播回调监听（持有返回的 `QSPurchaseObservation` 期间生效，释放或调用 `cancel()` 后自动解绑）：
+
+```swift
+let vipToken = QSPurchase.shared.observeVipState(deliverCurrent: true) { state in
+    print("VIP 状态变化：\(state)")
+}
+```
+
+SwiftUI 中可直接使用 `AsyncStream`：
+
+```swift
+.task {
+    for await state in QSPurchase.shared.vipStateStream() {
+        print("VIP 状态：\(state)")
+    }
 }
 ```
 
 ## 获取商品
 
+`getProducts` 按 `productID` 增量合并缓存，不会覆盖先前拉取的其他商品，并按入参顺序返回：
+
 ```swift
-Task {
-    await QSPurchase.shared.getProducts(
+do {
+    let products = try await QSPurchase.shared.getProducts(
         productIds: [
             "com.example.vip.monthly",
             "com.example.vip.yearly"
         ],
-        onSuccess: { products in
-            print("商品列表：\(products)")
-        },
-        onFailure: { error in
-            print("获取商品失败：\(error)")
-        }
+        forceRefresh: false
     )
+    print("商品列表：\(products)")
+} catch {
+    print("获取商品失败：\(error.localizedDescription)")
 }
-```
 
-获取成功后，商品会缓存在本地，可以通过商品 ID 读取：
-
-```swift
-let product = QSPurchase.shared.getProduct(by: "com.example.vip.monthly")
+let monthlyProduct = QSPurchase.shared.getProduct(by: "com.example.vip.monthly")
 ```
 
 ## 购买商品
 
-```swift
-Task {
-    guard let product = QSPurchase.shared.getProduct(by: "com.example.vip.monthly") else {
-        return
-    }
+每次购买独立返回 `QSPurchaseResult` 或抛出强类型 `QSPurchaseError`，支持传入 `Product.PurchaseOption`（如 `appAccountToken`）：
 
-    await QSPurchase.shared.requestPurchase(
-        product: product,
-        onSuccess: { productID, transactionID, originalTransactionID, subscriptionDate, originalSubscriptionDate, price in
-            print("购买成功：\(productID)")
-            print("交易 ID：\(transactionID)")
-            print("原始交易 ID：\(originalTransactionID)")
-            print("订阅时间：\(subscriptionDate)")
-            print("原始订阅时间：\(originalSubscriptionDate)")
-            print("价格：\(price)")
-        },
-        onFailure: { error in
-            print("购买失败：\(error)")
-        },
-        onCancel: {
-            print("用户取消购买")
-        }
+```swift
+do {
+    let result = try await QSPurchase.shared.purchase(
+        productID: "com.example.vip.monthly",
+        options: [.appAccountToken(userUUID)]
     )
+
+    switch result {
+    case let .success(transaction):
+        print("购买成功：\(transaction.productID)")
+        print("交易 ID：\(transaction.transactionIDString)")
+        print("原始交易 ID：\(transaction.originalTransactionIDString)")
+        print("购买时间（毫秒）：\(transaction.purchaseTimestampMs)")
+        print("标准价格：\(transaction.priceString) \(transaction.currencyCode ?? "")")
+        print("是否免费试用：\(String(describing: transaction.isFreeTrial))")
+        print("JWS 凭据：\(transaction.jwsRepresentation)")
+
+    case .userCancelled:
+        print("用户取消购买")
+
+    case .pending:
+        print("等待批准，后续通过交易监听完成")
+    }
+} catch let error as QSPurchaseError {
+    print("购买失败：\(error.localizedDescription)")
+}
+```
+
+监听延迟批准、自动续订、跨设备购买及退款/撤销更新：
+
+```swift
+let txToken = QSPurchase.shared.observeTransactionUpdates { transaction in
+    print("收到交易更新：\(transaction.productID), revoked=\(transaction.isRevoked)")
 }
 ```
 
 ## 恢复购买
 
+仅在用户主动点击“恢复购买”时调用，明确区分“恢复成功 / 无有效权益 / 同步失败 / 存在无法验证的会员候选”：
+
 ```swift
-Task {
-    await QSPurchase.shared.restorePurchase(
-        onSuccess: {
-            print("恢复购买成功")
-        },
-        onFailure: { error in
-            print("恢复购买失败：\(error)")
-        }
-    )
+do {
+    let restoreResult = try await QSPurchase.shared.restorePurchases()
+    switch restoreResult {
+    case let .restored(entitlements):
+        print("恢复成功，有效会员权益数：\(entitlements.count)")
+    case .noActiveEntitlements:
+        print("当前账号没有可恢复的有效会员权益")
+    }
+} catch let error as QSPurchaseError {
+    print("恢复失败：\(error.localizedDescription)")
 }
 ```
 
-## 校验当前权益
+## 主动刷新权益
 
-可以在应用启动、进入会员页或需要刷新会员状态时调用：
+iOS 回到前台与临近到期时间时会自动复核；watchOS 宿主可在 `scenePhase == .active` 时主动调用：
 
 ```swift
-Task {
-    await QSPurchase.shared.checkTransactions(
-        onSuccess: {
-            print("当前用户拥有有效权益")
-        },
-        onFailure: {
-            print("当前用户没有有效权益")
-        }
-    )
+do {
+    let state = try await QSPurchase.shared.refreshEntitlements()
+    print("最新状态：\(state)")
+} catch {
+    print("核验异常：\(error.localizedDescription)")
 }
 ```
 
-也可以直接读取当前状态：
+## 续订意愿观察与可靠取消事件
+
+关闭自动续订或关闭免费试用不会提前收回当期 VIP 权益，直到期满或退款撤销才触发停权。
+
+### 1. UI 状态观察（支持同周期关 → 开 → 再关）
 
 ```swift
-let isVip = QSPurchase.shared.isVip
-```
-
-## 历史订单状态
-
-`hasHistoryTransactions` 表示当前账号是否存在历史交易记录：
-
-```swift
-let hasHistoryTransactions = QSPurchase.shared.hasHistoryTransactions
-```
-
-当购买成功并刷新为 VIP 状态后，库内部会自动检查历史交易记录。
-
-## 取消续订和取消试用
-
-监听用户取消自动续订：
-
-```swift
-QSPurchase.shared.cancelAutoRenewAction = { productId, transactionId in
-    print("用户取消续订：\(productId), \(transactionId)")
+let renewalStateToken = QSPurchase.shared.observeRenewalState(deliverCurrent: true) { states in
+    for state in states {
+        print("\(state.productID) willAutoRenew=\(state.willAutoRenew) isFreeTrial=\(String(describing: state.isFreeTrial))")
+    }
 }
 ```
 
-监听用户取消免费试用：
+### 2. 可靠事件上报（持久化 `eventID`，重启不丢）
 
 ```swift
-QSPurchase.shared.cancelFreeTrialAction = { productId, transactionId in
-    print("用户取消试用：\(productId), \(transactionId)")
+let renewalEventToken = QSPurchase.shared.observeRenewalEvents { event in
+    switch event.kind {
+    case .autoRenewCancelled:
+        print("取消自动续订：\(event.productID), eventID=\(event.eventID)")
+    case .freeTrialCancelled:
+        print("取消免费试用：\(event.productID), eventID=\(event.eventID)")
+    case .autoRenewResumed:
+        print("恢复自动续订：\(event.productID), eventID=\(event.eventID)")
+    }
+
+    // 业务上报成功后确认，事件将从持久化队列移除
+    QSPurchase.shared.acknowledgeRenewalEvent(id: event.eventID)
 }
-```
-
-如果你的服务端处理失败，可以回滚本地记录，方便下次继续触发处理：
-
-```swift
-QSPurchase.shared.handleCancelAutoRenewFailure(id: transactionId)
-QSPurchase.shared.handleCancelFreeTrialFailure(id: transactionId)
 ```
 
 ## Product 扩展字段
 
-库中扩展了 StoreKit `Product` 的常用展示字段：
-
 ```swift
-product.currencyPrice              // 本地化价格
-product.discountCurrencyPrice      // 订阅优惠价格
-product.discountRate               // 折扣比例
-product.weekAveragePrice           // 每周平均价格
+product.isFreeTrial                // async Bool：当前用户是否符合免费试用资格
+product.currencyPrice              // 本地化原价（StoreKit 2 displayPrice）
+product.discountCurrencyPrice      // 首期优惠价
+product.discountRate               // 首期折扣比例（支持 payAsYouGo 与 payUpFront）
+product.weekAveragePrice           // 每周平均价格（月按 52/12 周、年按 52 周计算）
 product.trialPeriodValue           // 试用周期数值
 product.trialPeriodUnit            // 试用周期单位
 product.subscriptionPeriodValue    // 订阅周期数值
 product.subscriptionPeriodUnit     // 订阅周期单位
-product.paymentMode                // 订阅优惠支付方式
+product.paymentMode                // 订阅首期优惠支付方式
 ```
 
-## 注意事项
+## 从 1.x 升级到 2.0 迁移指南
 
-- 请先在 App Store Connect 中配置好内购商品 ID，并确保传入的 `productIds` 与后台配置一致。
-- 真机测试前，请确认 App 已开启 In-App Purchase 能力。
-- StoreKit 2 的购买、恢复、交易校验都需要在异步上下文中调用。
-- `QSPurchase.shared` 创建后会自动监听交易更新。
-- 购买成功后，库会保存有效期，并通过 `vipAction` 回调刷新 `isVip` 状态。
+| 变更项 | 1.x | 2.0.0 |
+| --- | --- | --- |
+| 最低 iOS 版本 | iOS 15.0 | iOS 17.0（watchOS 保持 10.0） |
+| 初始化启动 | 访问 `QSPurchase.shared` 自动启动 | 显式调用 `QSPurchase.shared.start(configuration:)`（必填 `vipProductIDs`） |
+| 购买接口 | `requestPurchase(product:onSuccess:onFailure:onCancel:)` | `try await purchase(product:options:) -> QSPurchaseResult` |
+| 恢复接口 | `restorePurchase(onSuccess:onFailure:)` | `try await restorePurchases() -> QSRestoreResult` |
+| 校验接口 | `checkTransactions(onSuccess:onFailure:)` | `try await refreshEntitlements() -> QSVipState` |
+| VIP 状态监听 | `var isVip`（可写）+ 单播 `vipAction` | 只读 `vipState` / `isVip` + 多播 `observeVipState` / `vipStateStream()` |
+| 取消续订/试用 | `cancelAutoRenewAction` / `cancelFreeTrialAction` + 失败回滚 | `observeRenewalState` + `observeRenewalEvents` + `acknowledgeRenewalEvent(id:)`（自动迁移 1.x 旧记录） |
+| Product 扩展 | `SKProduct+Ex.swift`（含全局 `Decimal.doubleValue`） | `Product+Ex.swift`（移除全局 `Decimal` 扩展，`currencyPrice` 改为非可选 `String`） |
 
 ## License
 

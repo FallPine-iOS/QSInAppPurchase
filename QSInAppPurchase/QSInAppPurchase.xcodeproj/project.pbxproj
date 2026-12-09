@@ -7,7 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1F528B052EE446390066E8CE /* SKProduct+Ex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B042EE446390066E8CE /* SKProduct+Ex.swift */; };
+		1F528B052EE446390066E8CE /* Product+Ex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B042EE446390066E8CE /* Product+Ex.swift */; };
+		1F528B112EE446390066E8CE /* QSPurchaseConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B102EE446390066E8CE /* QSPurchaseConfiguration.swift */; };
+		1F528B132EE446390066E8CE /* QSVipState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B122EE446390066E8CE /* QSVipState.swift */; };
+		1F528B152EE446390066E8CE /* QSPurchaseError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B142EE446390066E8CE /* QSPurchaseError.swift */; };
+		1F528B172EE446390066E8CE /* QSPurchaseTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B162EE446390066E8CE /* QSPurchaseTransaction.swift */; };
+		1F528B192EE446390066E8CE /* QSPurchaseResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B182EE446390066E8CE /* QSPurchaseResult.swift */; };
+		1F528B1B2EE446390066E8CE /* QSRestoreResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B1A2EE446390066E8CE /* QSRestoreResult.swift */; };
+		1F528B1D2EE446390066E8CE /* QSRenewalState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B1C2EE446390066E8CE /* QSRenewalState.swift */; };
+		1F528B1F2EE446390066E8CE /* QSRenewalEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B1E2EE446390066E8CE /* QSRenewalEvent.swift */; };
+		1F528B212EE446390066E8CE /* QSPurchaseObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B202EE446390066E8CE /* QSPurchaseObservation.swift */; };
+		1F528B232EE446390066E8CE /* QSPurchaseStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F528B222EE446390066E8CE /* QSPurchaseStorage.swift */; };
 		1F5F4BE62EE174DC005CA145 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1F5F4BE02EE174DC005CA145 /* Preview Assets.xcassets */; };
 		1F5F4BE72EE174DC005CA145 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1F5F4BE22EE174DC005CA145 /* Assets.xcassets */; };
 		1F5F4BE82EE174DC005CA145 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F5F4BE32EE174DC005CA145 /* ContentView.swift */; };
@@ -16,7 +26,17 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1F528B042EE446390066E8CE /* SKProduct+Ex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SKProduct+Ex.swift"; sourceTree = "<group>"; };
+		1F528B042EE446390066E8CE /* Product+Ex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Product+Ex.swift"; sourceTree = "<group>"; };
+		1F528B102EE446390066E8CE /* QSPurchaseConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSPurchaseConfiguration.swift; sourceTree = "<group>"; };
+		1F528B122EE446390066E8CE /* QSVipState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSVipState.swift; sourceTree = "<group>"; };
+		1F528B142EE446390066E8CE /* QSPurchaseError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSPurchaseError.swift; sourceTree = "<group>"; };
+		1F528B162EE446390066E8CE /* QSPurchaseTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSPurchaseTransaction.swift; sourceTree = "<group>"; };
+		1F528B182EE446390066E8CE /* QSPurchaseResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSPurchaseResult.swift; sourceTree = "<group>"; };
+		1F528B1A2EE446390066E8CE /* QSRestoreResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSRestoreResult.swift; sourceTree = "<group>"; };
+		1F528B1C2EE446390066E8CE /* QSRenewalState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSRenewalState.swift; sourceTree = "<group>"; };
+		1F528B1E2EE446390066E8CE /* QSRenewalEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSRenewalEvent.swift; sourceTree = "<group>"; };
+		1F528B202EE446390066E8CE /* QSPurchaseObservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSPurchaseObservation.swift; sourceTree = "<group>"; };
+		1F528B222EE446390066E8CE /* QSPurchaseStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QSPurchaseStorage.swift; sourceTree = "<group>"; };
 		1F5F4BCF2EE174C7005CA145 /* QSInAppPurchase.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QSInAppPurchase.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1F5F4BE02EE174DC005CA145 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		1F5F4BE22EE174DC005CA145 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -76,7 +96,17 @@
 			isa = PBXGroup;
 			children = (
 				1F5F4BEC2EE1751E005CA145 /* QSPurchase.swift */,
-				1F528B042EE446390066E8CE /* SKProduct+Ex.swift */,
+				1F528B102EE446390066E8CE /* QSPurchaseConfiguration.swift */,
+				1F528B122EE446390066E8CE /* QSVipState.swift */,
+				1F528B142EE446390066E8CE /* QSPurchaseError.swift */,
+				1F528B162EE446390066E8CE /* QSPurchaseTransaction.swift */,
+				1F528B182EE446390066E8CE /* QSPurchaseResult.swift */,
+				1F528B1A2EE446390066E8CE /* QSRestoreResult.swift */,
+				1F528B1C2EE446390066E8CE /* QSRenewalState.swift */,
+				1F528B1E2EE446390066E8CE /* QSRenewalEvent.swift */,
+				1F528B202EE446390066E8CE /* QSPurchaseObservation.swift */,
+				1F528B222EE446390066E8CE /* QSPurchaseStorage.swift */,
+				1F528B042EE446390066E8CE /* Product+Ex.swift */,
 			);
 			path = QSPurchase;
 			sourceTree = "<group>";
@@ -154,7 +184,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1F528B052EE446390066E8CE /* SKProduct+Ex.swift in Sources */,
+				1F528B052EE446390066E8CE /* Product+Ex.swift in Sources */,
+				1F528B112EE446390066E8CE /* QSPurchaseConfiguration.swift in Sources */,
+				1F528B132EE446390066E8CE /* QSVipState.swift in Sources */,
+				1F528B152EE446390066E8CE /* QSPurchaseError.swift in Sources */,
+				1F528B172EE446390066E8CE /* QSPurchaseTransaction.swift in Sources */,
+				1F528B192EE446390066E8CE /* QSPurchaseResult.swift in Sources */,
+				1F528B1B2EE446390066E8CE /* QSRestoreResult.swift in Sources */,
+				1F528B1D2EE446390066E8CE /* QSRenewalState.swift in Sources */,
+				1F528B1F2EE446390066E8CE /* QSRenewalEvent.swift in Sources */,
+				1F528B212EE446390066E8CE /* QSPurchaseObservation.swift in Sources */,
+				1F528B232EE446390066E8CE /* QSPurchaseStorage.swift in Sources */,
 				1F5F4BED2EE1751E005CA145 /* QSPurchase.swift in Sources */,
 				1F5F4BE82EE174DC005CA145 /* ContentView.swift in Sources */,
 				1F5F4BE92EE174DC005CA145 /* QSInAppPurchaseApp.swift in Sources */,
@@ -299,12 +339,12 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.5;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wa.QSInAppPurchase;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -329,12 +369,12 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.5;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wa.QSInAppPurchase;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

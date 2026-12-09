@@ -16,7 +16,7 @@ Pod::Spec.new do |spec|
   #
 
   spec.name         = "QSInAppPurchase"
-  spec.version      = "1.3.1"
+  spec.version      = "2.0.0"
   spec.summary      = "应用内购"
 
   # This description is used to generate tags and improve search results.
@@ -37,7 +37,6 @@ Pod::Spec.new do |spec|
   #  Popular ones are 'MIT', 'BSD' and 'Apache License, Version 2.0'.
   #
 
-  spec.license      = "MIT (example)"
   spec.license      = { :type => "MIT", :file => "LICENSE" }
 
 
@@ -71,7 +70,7 @@ Pod::Spec.new do |spec|
   # spec.watchos.deployment_target = "2.0"
   # spec.tvos.deployment_target = "9.0"
   # spec.visionos.deployment_target = "1.0"
-  spec.ios.deployment_target     = "15.0"
+  spec.ios.deployment_target     = "17.0"
   spec.watchos.deployment_target = "10.0"
 
 
@@ -119,7 +118,7 @@ Pod::Spec.new do |spec|
   #  the lib prefix of their name.
   #
 
-  # spec.framework  = "SomeFramework"
+  spec.framework  = "StoreKit"
   # spec.frameworks = "SomeFramework", "AnotherFramework"
 
   # spec.library   = "iconv"
